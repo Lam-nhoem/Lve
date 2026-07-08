@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Secret Space ❤️ | lve.html</title>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-pink: #ff7597;
+            --light-pink: #ffeef2;
+            --dark-pink: #c93b61;
+            --bg-color: #fff5f7;
+            --text-color: #4a4a4a;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        header h1 {
+            font-size: 24px;
+            color: var(--dark-pink);
+            margin: 5px 0;
+        }
+
+        /* 1. LOVE COUNTER */
+        .love-counter-box {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(255, 117, 151, 0.15);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .avatars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .avatar {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            background: #ddd;
+            border: 3px solid var(--primary-pink);
+            object-fit: cover;
+        }
+        .heart-icon {
+            font-size: 28px;
+            animation: beat 1s infinite alternate;
+            color: var(--primary-pink);
+        }
+        @keyframes beat {
+            to { transform: scale(1.2); }
+        }
+        .days-number {
+            font-size: 42px;
+            font-weight: bold;
+            color: var(--dark-pink);
+            margin: 5px 0;
+        }
+        .time-detail {
+            font-size: 14px;
+            color: #888;
+        }
+
+        /* TABS CONTROL */
+        .tabs {
+            display: flex;
+            background: #eee;
+            padding: 5px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 25px;
+            color: #777;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary-pink);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+
+        /* 2. WISHLIST */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .input-group input, .letter-form textarea, .letter-form input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+        .input-group input:focus, .letter-form textarea:focus {
+            border-color: var(--primary-pink);
+        }
+        .btn-add {
+            background: var(--primary-pink);
+            color: white; border: none;
+            padding: 0 20px; border-radius: 25px;
+            font-weight: bold; cursor: pointer;
+        }
+        .wish-list {
+            list-style: none; padding: 0; margin: 0;
+        }
+        .wish-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            transition: 0.3s;
+        }
+        .wish-item.completed {
+            background: #f0f0f0;
+            opacity: 0.7;
+        }
+        .wish-item.completed .wish-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+        .wish-text { flex: 1; margin-left: 10px; font-size: 15px; }
+        .checkbox-custom { width: 20px; height: 20px; cursor: pointer; }
+
+        /* 3. SECRET LETTERS */
+        .letter-form {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .letter-form textarea {
+            width: 100%; height: 80px;
+            resize: none; box-sizing: border-box;
+            border-radius: 12px; margin-bottom: 10px;
+        }
+        .btn-send-letter {
+            width: 100%; background: var(--dark-pink);
+            color: white; border: none; padding: 12px;
+            border-radius: 25px; font-weight: bold; cursor: pointer;
+        }
+        .letters-container {
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        .letter-card {
+            background: #fff;
+            border-left: 5px solid var(--primary-pink);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .letter-meta {
+            display: flex; justify-content: space-between;
+            font-size: 12px; color: #999; margin-bottom: 8px;
+        }
+        .letter-sender { font-weight: bold; color: var(--dark-pink); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Our Secret Space ❤️</h1>
+            <span style="font-size: 12px; color: #aaa;">Không gian lãng mạn của hai đứa</span>
+        </header>
+
+        <div class="love-counter-box">
+            <div class="avatars">
+                <img class="avatar" src="https://i.pravatar.cc/150?img=26" alt="Boyfriend">
+                <div class="heart-icon">❤️</div>
+                <img class="avatar" src="https://i.pravatar.cc/150?img=47" alt="Girlfriend">
+            </div>
+            <div style="font-size: 15px; color: #666;">Chúng mình đã bên nhau được</div>
+            <div class="days-number" id="days-display">0 ngày</div>
+            <div class="time-detail" id="time-detail-display">00 giờ 00 phút 00 giây</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('wishlist', this)">Bảng Điều Ước ✨</button>
+            <button class="tab-btn" onclick="switchTab('letters', this)">Góc Tâm Tư 📝</button>
+        </div>
+
+        <div id="wishlist-section" class="content-section active">
+            <div class="input-group">
+                <input type="text" id="wish-input" placeholder="Chúng mình cùng làm gì tiếp theo đây?">
+                <button class="btn-add" onclick="addWish()">Thêm</button>
+            </div>
+            <ul class="wish-list" id="wish-list-container">
+                </ul>
+        </div>
+
+        <div id="letters-section" class="content-section">
+            <div class="letter-form">
+                <input type="text" id="letter-sender-input" placeholder="Tên của bạn (Biệt danh)..." style="margin-bottom: 10px; width: 100%; box-sizing: border-box;"><br>
+                <textarea id="letter-text-input" placeholder="Viết những lời muốn nói với người ấy vào đây nhé..."></textarea>
+                <button class="btn-send-letter" onclick="sendLetter()">Gửi Tâm Thư</button>
+            </div>
+            <div class="letters-container" id="letters-container">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIG TIME NGÀY YÊU NHAU ---
+        // Sửa thông số ở đây: (Năm, Tháng - 1, Ngày)
+        // Ví dụ tháng 5 thì điền số 4
+        const START_DATE = new Date(2025, 4, 20, 0, 0, 0); 
+
+        function updateLoveCounter() {
+            const now = new Date();
+            const diffTime = Math.abs(now - START_DATE);
+            
+            const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diffTime % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diffTime % (1000 * 60)) / 1000);
+
+            document.getElementById('days-display').innerText = totalDays + " ngày";
+            document.getElementById('time-detail-display').innerText = 
+                hours.toString().padStart(2, '0') + " giờ " + 
+                minutes.toString().padStart(2, '0') + " phút " + 
+                seconds.toString().padStart(2, '0') + " giây";
+        }
+        setInterval(updateLoveCounter, 1000);
+        updateLoveCounter();
+
+
+        // --- LOGIC CHUYỂN TAB ---
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName + '-section').classList.add('active');
+            btn.classList.add('active');
+        }
+
+
+        // --- CONFIG FIREBASE DATABASE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyARz3WftjUZ_fRoHn4EcL6k9BGlLNiyMA",
+            authDomain: "note-15380.firebaseapp.com",
+            databaseURL: "https://note-15380-default-rtdb.firebaseio.com/", 
+            projectId: "note-15380",
+            storageBucket: "note-15380.firebasestorage.app",
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+
+        // --- XỬ LÝ BẢNG ĐIỀU ƯỚC (WISHLIST) ---
+        function addWish() {
+            const input = document.getElementById('wish-input');
+            if (!input.value.trim()) return;
+            db.ref('couple_wishlist').push({
+                text: input.value.trim(),
+                completed: false,
+                time: Date.now()
+            }).then(() => input.value = "");
+        }
+
+        function toggleWish(id, currentStatus) {
+            db.ref(`couple_wishlist/${id}`).update({ completed: !currentStatus });
+            if(!currentStatus) {
+                confetti({ particleCount: 100, spread: 60, origin: { y: 0.7 }, colors: ['#ff7597', '#ffb3c6', '#ffffff'] });
+            }
+        }
+
+        db.ref('couple_wishlist').on('value', (snapshot) => {
+            const container = document.getElementById('wish-list-container');
+            container.innerHTML = "";
+            if(snapshot.exists()) {
+                snapshot.forEach(child => {
+                    const wish = child.val();
+                    const li = document.createElement('li');
+                    li.className = `wish-item ${wish.completed ? 'completed' : ''}`;
+                    li.innerHTML = `
+                        <input type="checkbox" class="checkbox-custom" ${wish.completed ? 'checked' : ''} onclick="toggleWish('${child.key}', ${wish.completed})">
+                        <span class="wish-text">${wish.text}</span>
+                    `;
+                    container.appendChild(li);
+                });
+            } else {
+                container.innerHTML = `<p style="text-align:center; color:#aaa; font-size:13px;">Chưa có điều ước nào, hãy thêm cùng nhau nhé! ✨</p>`;
+            }
+        });
+
+
+        // --- XỬ LÝ GÓC TÂM TƯ (LETTERS) ---
+        function sendLetter() {
+            const senderInput = document.getElementById('letter-sender-input');
+            const textInput = document.getElementById('letter-text-input');
+            if(!senderInput.value.trim() || !textInput.value.trim()) {
+                alert("Vui lòng điền tên và nội dung bức thư nha!");
+                return;
+            }
+            db.ref('couple_letters').push({
+                sender: senderInput.value.trim(),
+                text: textInput.value.trim(),
+                time: Date.now()
+            }).then(() => {
+                textInput.value = "";
+            });
+        }
+
+        db.ref('couple_letters').orderByChild('time').on('value', (snapshot) => {
+            const container = document.getElementById('letters-container');
+            container.innerHTML = "";
+            if(snapshot.exists()) {
+                let list = [];
+                snapshot.forEach(child => { list.push({id: child.key, data: child.val()}) });
+                list.reverse();
+
+                list.forEach(item => {
+                    const letter = item.data;
+                    const dateStr = new Date(letter.time).toLocaleString('vi-VN', {hour: '2-digit', minute:'2-digit', day: '2-digit', month: '2-digit'});
+                    const div = document.createElement('div');
+                    div.className = "letter-card";
+                    div.innerHTML = `
+                        <div class="letter-meta">
+                            <span class="letter-sender">✍️ Từ: ${letter.sender}</span>
+                            <span>${dateStr}</span>
+                        </div>
+                        <div style="line-height:1.5; white-space: pre-wrap; font-size:14px;">${letter.text}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            } else {
+                container.innerHTML = `<p style="text-align:center; color:#aaa; font-size:13px;">Hộp thư trống, hãy để lại lời nhắn lãng mạn cho người ấy... 💌</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
